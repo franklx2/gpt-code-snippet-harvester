@@ -1,28 +1,33 @@
 // Background service worker (MV3)
-// Listens for SAVE_SNIPPET messages from content.js,
-// writes files into Downloads/ChatGPTSnippets/<chatId>/<filename>,
-// and maintains an index.json per chat in chrome.storage.local (and on disk).
-
-const ROOT_DIR = "ChatGPTSnippets";
+const DEFAULTS = { baseDir: "ChatGPTSnippets", useChatSubfolders: true };
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || msg.type !== "SAVE_SNIPPET") return;
 
   (async () => {
     try {
+      const { settings = {} } = await chrome.storage.local.get("settings");
+      const cfg = { ...DEFAULTS, ...settings };
+
       const { chatId, filename, content, language, blockId, hash } = msg;
 
       const safeChat = sanitize(chatId || "unknown-chat");
       const safeName = sanitize(filename || `snippet_${Date.now()}`);
-      const filePath = `${ROOT_DIR}/${safeChat}/${safeName}`;
 
-      // 1) Save the snippet file
+      // Build base path under Downloads
+      const base = sanitize(cfg.baseDir || DEFAULTS.baseDir);
+      const sub = cfg.useChatSubfolders ? `/${safeChat}` : "";
+      const dir = `${base}${sub}`;
+
+      const filePath = `${dir}/${safeName}`;
+
+      // 1) Save file
       await downloadText(content, filePath);
 
-      // 2) Update in-memory index (per chat)
-      const key = `index:${safeChat}`;
+      // 2) Update index in storage
+      const key = `index:${dir}`; // tie index to the actual dir (base + maybe chat)
       const store = await chrome.storage.local.get(key);
-      const index = store[key] || { chatId: safeChat, updatedAt: 0, items: [] };
+      const index = store[key] || { dir, chatId: safeChat, updatedAt: 0, items: [] };
 
       const existing = index.items.find((it) => it.name === safeName);
       if (existing) {
@@ -45,8 +50,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       index.updatedAt = Date.now();
       await chrome.storage.local.set({ [key]: index });
 
-      // 3) Mirror index.json next to files for easy browsing
-      const indexPath = `${ROOT_DIR}/${safeChat}/index.json`;
+      // 3) Mirror index.json alongside files
+      const indexPath = `${dir}/index.json`;
       await downloadText(JSON.stringify(index, null, 2), indexPath);
 
       sendResponse({ ok: true });
@@ -56,7 +61,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
   })();
 
-  // Keep the message channel open for the async work above
   return true;
 });
 
@@ -68,12 +72,7 @@ function downloadText(text, filename) {
   const url = `data:text/plain;charset=utf-8,${encodeURIComponent(text)}`;
   return new Promise((resolve, reject) => {
     chrome.downloads.download(
-      {
-        url,
-        filename, // relative to default Downloads directory
-        conflictAction: "overwrite",
-        saveAs: false,
-      },
+      { url, filename, conflictAction: "overwrite", saveAs: false },
       (id) => {
         if (chrome.runtime.lastError) return reject(chrome.runtime.lastError);
         resolve(id);

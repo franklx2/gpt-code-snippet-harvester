@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Chat Snippet Harvester — Options</title>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; padding: 16px; }
+    label { display:block; margin: 10px 0 4px; }
+    input[type="text"] { width: 360px; padding: 6px; }
+    .row { margin: 12px 0; }
+    .hint { color:#666; font-size:12px; }
+    button { padding:6px 10px; }
+  </style>
+</head>
+<body>
+  <h2>Chat Snippet Harvester — Settings</h2>
+
+  <div class="row">
+    <label for="baseDir">Base folder under <em>Downloads</em></label>
+    <input id="baseDir" type="text" placeholder="ChatGPTSnippets" />
+    <div class="hint">Files save to: <code>Downloads/&lt;base&gt;/[chatId]/filename</code></div>
+  </div>
+
+  <div class="row">
+    <label>
+      <input id="useChatSubfolders" type="checkbox" />
+      Create a subfolder per chat (recommended)
+    </label>
+  </div>
+
+  <div class="row">
+    <button id="saveBtn">Save</button>
+    <span id="status" class="hint" style="margin-left:8px;"></span>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

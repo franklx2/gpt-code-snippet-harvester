@@ -1,29 +1,20 @@
 {
   "manifest_version": 3,
   "name": "Chat Snippet Harvester",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Save code blocks from ChatGPT into local folders per chat.",
-  "permissions": ["downloads", "storage"],
-  "host_permissions": [
-    "https://chat.openai.com/*",
-    "https://chatgpt.com/*"
-  ],
+  "permissions": ["downloads", "storage", "clipboardRead"],
+  "host_permissions": ["https://chat.openai.com/*", "https://chatgpt.com/*"],
   "content_scripts": [
     {
-      "matches": [
-        "https://chat.openai.com/*",
-        "https://chatgpt.com/*"
-      ],
+      "matches": ["https://chat.openai.com/*", "https://chatgpt.com/*"],
       "js": ["filename.js", "content.js"],
       "css": ["content.css"],
       "run_at": "document_idle",
       "all_frames": true
     }
   ],
-  "background": {
-    "service_worker": "background.js"
-  },
-  "action": {
-    "default_title": "Chat Snippet Harvester"
-  }
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Chat Snippet Harvester" },
+  "options_page": "options.html"
 }

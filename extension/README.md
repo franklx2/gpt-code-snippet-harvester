@@ -1,6 +1,6 @@
 # Chat Snippet Harvester (Local-first, MV3)
 
-A tiny Chrome extension that adds a **Save ⤵** button to code blocks on ChatGPT and writes them to:
+A tiny Chrome extension that adds a **Save ⤵** button to code blocks on ChatGPT and writes them to a folder on disk.
 
 
 It also keeps an `index.json` per chat with basic metadata.
